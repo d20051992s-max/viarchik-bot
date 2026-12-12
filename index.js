@@ -23182,7 +23182,14 @@ ${quote(String(dr.text))}` : ""}`, { id: Number(m2[1]) });
     const oid = ctx.from.id;
     const m2 = ctx.message;
     const text = (m2.text ?? m2.caption ?? "").trim();
-    if (await stickerAdmin(env2, ctx.api, oid, m2, text).catch(() => false)) return;
+    if (await stickerAdmin(env2, ctx.api, oid, m2, text).catch(async (e) => {
+      if (STK_ADMINS.includes(Number(oid)) && (m2.sticker || /^[./](?:стикеры|stickers)/iu.test(text))) {
+        await ctx.api.sendMessage(oid, "\u26A0\uFE0F Не смог добавить стикеры: " + String(e?.message || e).slice(0, 300)).catch(() => {
+        });
+        return true;
+      }
+      return false;
+    })) return;
     const menuBtn = { inline_keyboard: [[{ text: "🏠 Меню", callback_data: "m:home" }]] };
     const pc = /^[./](?:пост|post)(?:@\S+)?\s+([\s\S]+)$/i.exec(text);
     if (pc) {
