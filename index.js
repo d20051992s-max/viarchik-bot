@@ -23278,7 +23278,8 @@ ${quote(String(dr.text))}` : ""}`, { id: Number(m2[1]) });
         return;
       }
       await ctx.reply(`${BOT_EMOJI} Открой меню — /start \xB7 команды — /help
-💬 Можно просто написать или сказать голосом: \xABвключи автопилот с Машей, познакомься поближе\xBB`, { reply_markup: menuBtn });
+💬 Можно просто написать или сказать голосом: \xABвключи автопилот с Машей, познакомься поближе\xBB
+[v7 · id ${oid} · @${m2.from?.username ?? "-"}]`, { reply_markup: menuBtn });
       return;
     }
     const again = /* @__PURE__ */ __name((msg) => ctx.reply(msg, { parse_mode: "HTML", reply_markup: cancelKb }), "again");
