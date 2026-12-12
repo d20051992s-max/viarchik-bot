@@ -23278,7 +23278,7 @@ ${x.text}`, { parse_mode: "HTML", reply_markup: { inline_keyboard: x.kb }, link_
       case "tpl_key": {
         const key = normKey(text);
         if (!key) return void await again("⚠️ Ключ — одно слово до 24 символов, например <code>.цена</code>");
-        if (RESERVED.has(key)) return void await again(`⚠️ <code>.${esc(key)}</code> — это встроенная команда, выбери другой ключ`);
+        if (RESERVED.has(key)) return void await again(`⚠️ <code>.${esc(key)}</code> — это встроенная команда, выбери другой ключ${text ? "" : "\n\u2139\uFE0F тип сообщения: " + Object.keys(m2).filter((k) => !["message_id", "from", "chat", "date"].includes(k)).join(", ")}`);
         await setState(env2, oid, "tpl_body", { key });
         return void await again(`📋 Теперь пришли содержимое для <code>.${esc(key)}</code>
 Текст или фото/видео/файл с подписью`);
