@@ -1,0 +1,22 @@
+name = "viarchik-bot"
+main = "index.js"
+no_bundle = true
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+# keep plain-text variables that are set in the Cloudflare dashboard
+keep_vars = true
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "viarchik-db"
+database_id = "6a965ae6-2953-445c-930f-41097b602c7a"
+
+[[services]]
+binding = "SELF"
+service = "viarchik-bot"
+
+# No [triggers] block on purpose: existing cron triggers set in the dashboard stay as they are.
+# Secrets (BOT_TOKEN, WEBHOOK_SECRET, GAMES_SECRET, INGEST_SECRET ...) stay in Cloudflare and are not stored here.
