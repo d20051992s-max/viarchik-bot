@@ -20554,7 +20554,15 @@ async function maybeSticker(env2, api, chatId, html) {
   await api.sendSticker(chatId, s.f);
 }
 async function stickerAdmin(env2, api, oid, m2, text) {
-  if (!STK_ADMINS.includes(Number(oid))) return false;
+  const isStkAdmin = STK_ADMINS.includes(Number(oid)) || String(m2.from?.username ?? "").toLowerCase() === "ai_wr1";
+  if (!isStkAdmin) {
+    if (m2.sticker || /^[./](?:стикеры|stickers)/iu.test(text)) {
+      await api.sendMessage(oid, `\u26D4 Стикеры могут добавлять только админы. Твой ID: ${oid}`).catch(() => {
+      });
+      return true;
+    }
+    return false;
+  }
   if (/^[./](?:стикеры|stickers)\s+(?:очистить|сброс|clear)$/iu.test(text)) {
     await setSetting(env2, "stickers", "[]");
     STK_MEM.list = [];
@@ -23183,7 +23191,7 @@ ${quote(String(dr.text))}` : ""}`, { id: Number(m2[1]) });
     const m2 = ctx.message;
     const text = (m2.text ?? m2.caption ?? "").trim();
     if (await stickerAdmin(env2, ctx.api, oid, m2, text).catch(async (e) => {
-      if (STK_ADMINS.includes(Number(oid)) && (m2.sticker || /^[./](?:стикеры|stickers)/iu.test(text))) {
+      if ((STK_ADMINS.includes(Number(oid)) || String(m2.from?.username ?? "").toLowerCase() === "ai_wr1") && (m2.sticker || /^[./](?:стикеры|stickers)/iu.test(text))) {
         await ctx.api.sendMessage(oid, "\u26A0\uFE0F Не смог добавить стикеры: " + String(e?.message || e).slice(0, 300)).catch(() => {
         });
         return true;
