@@ -20556,7 +20556,7 @@ async function maybeSticker(env2, api, chatId, html) {
 async function stickerAdmin(env2, api, oid, m2, text) {
   const isStkAdmin = STK_ADMINS.includes(Number(oid)) || String(m2.from?.username ?? "").toLowerCase() === "ai_wr1";
   if (!isStkAdmin) {
-    if (m2.sticker || /^[./](?:стикеры|stickers)/iu.test(text)) {
+    if (m2.sticker || /^[./](?:стикеры|stickers)/iu.test(text) || /t\.me\/addstickers\//iu.test(text)) {
       await api.sendMessage(oid, `\u26D4 Стикеры могут добавлять только админы. Твой ID: ${oid}`).catch(() => {
       });
       return true;
@@ -20574,6 +20574,33 @@ async function stickerAdmin(env2, api, oid, m2, text) {
     const list = await loadStickers(env2);
     const sets = [...new Set(list.map((s2) => s2.s).filter(Boolean))];
     await api.sendMessage(oid, list.length ? `🎨 Стикеров: ${list.length}. Паки: ${sets.join(", ") || "—"}\nДобавить ещё — пришли стикер из пака. Убрать все — .стикеры очистить` : "Стикеров пока нет. Пришли мне любой стикер из своего пака — добавлю весь пак.");
+    return true;
+  }
+  const lm = /(?:t\.me\/addstickers\/|^[./](?:стикеры|stickers)\s+)([A-Za-z0-9_]{3,64})/iu.exec(text);
+  if (lm && !m2.sticker) {
+    const setName = lm[1];
+    const cur = await loadStickers(env2);
+    if (cur.some((s2) => s2.s === setName)) {
+      await api.sendMessage(oid, `Этот пак уже добавлен \u2705 Всего стикеров: ${cur.length}.`);
+      return true;
+    }
+    let set;
+    try {
+      set = await api.getStickerSet(setName);
+    } catch (e) {
+      await api.sendMessage(oid, `\u26A0\uFE0F Не нашёл пак «${setName}»: ${String(e?.message ?? e).slice(0, 150)}`);
+      return true;
+    }
+    const add2 = (set.stickers ?? []).map((x) => ({ f: x.file_id, e: x.emoji ?? "", s: setName }));
+    if (!add2.length) {
+      await api.sendMessage(oid, "\u26A0\uFE0F В паке нет стикеров.");
+      return true;
+    }
+    const next2 = [...cur, ...add2].slice(-300);
+    await setSetting(env2, "stickers", JSON.stringify(next2));
+    STK_MEM.list = next2;
+    STK_MEM.at = Date.now();
+    await api.sendMessage(oid, `\u2705 Добавил пак «${set.title ?? setName}»: ${add2.length} шт. Теперь я буду иногда отвечать ими в чатах. Всего стикеров: ${next2.length}.`);
     return true;
   }
   const st = m2.sticker;
