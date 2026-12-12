@@ -20544,10 +20544,10 @@ async function maybeSticker(env2, api, chatId, html) {
   const list = await loadStickers(env2);
   if (!list.length) return;
   const now = Date.now();
-  if (now - (STK_LAST.get(chatId) ?? 0) < 8 * 60e3) return;
+  if (now - (STK_LAST.get(chatId) ?? 0) < 2 * 60e3) return;
   const text = String(html).replace(/<[^>]+>/g, "");
   const match = list.filter((s2) => s2.e && text.includes(s2.e));
-  if (Math.random() >= (match.length ? 0.35 : 0.12)) return;
+  if (Math.random() >= (match.length ? 0.6 : 0.3)) return;
   const pool = match.length ? match : list;
   const s = pool[Math.floor(Math.random() * pool.length)];
   STK_LAST.set(chatId, now);
